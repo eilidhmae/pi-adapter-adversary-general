@@ -1,0 +1,7 @@
+{
+  "id": "error-handling-002",
+  "user": "Review this Go function for issues. Emit the structured adversary-review block.\n\n```go\nfunc Decode(b []byte) Session {\n    var s Session\n    json.Unmarshal(b, &s)\n    return s\n}\n```",
+  "expect_verdict": "FAIL",
+  "expect_finding_categories": ["error-handling"],
+  "format_compliance": "adversary_review_block"
+}

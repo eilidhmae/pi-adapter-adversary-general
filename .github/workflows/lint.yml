@@ -1,0 +1,50 @@
+name: lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate JSONL splits
+        run: |
+          python - <<'PY'
+          import json, sys
+          from pathlib import Path
+          ok = True
+          for name in ("train", "valid", "test"):
+              p = Path("datasets") / f"{name}.jsonl"
+              if not p.exists():
+                  print(f"!!  missing {p}")
+                  continue
+              n = 0
+              for i, line in enumerate(p.read_text().splitlines(), 1):
+                  if not line.strip():
+                      continue
+                  try:
+                      r = json.loads(line)
+                  except json.JSONDecodeError as e:
+                      print(f"!!  {p}:{i}  {e}"); ok = False; continue
+                  if "messages" not in r or not isinstance(r["messages"], list):
+                      print(f"!!  {p}:{i}  missing messages list"); ok = False; continue
+                  for j, m in enumerate(r["messages"]):
+                      if "role" not in m or "content" not in m:
+                          print(f"!!  {p}:{i}.messages[{j}]  missing role/content"); ok = False
+                  n += 1
+              print(f"   {p}: {n} valid records")
+          sys.exit(0 if ok else 1)
+          PY
+      - name: Validate adapter_config.json
+        run: |
+          python -c "import json; json.load(open('adapter_config.json'))"
+      - name: Validate config.yaml
+        run: |
+          pip install pyyaml
+          python -c "import yaml; yaml.safe_load(open('training/config.yaml'))"

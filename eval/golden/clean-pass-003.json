@@ -1,0 +1,7 @@
+{
+  "id": "clean-pass-003",
+  "user": "Review this Go function for issues. Emit the structured adversary-review block.\n\n```go\nfunc Sum(xs []int) int {\n    var total int\n    for _, x := range xs {\n        total += x\n    }\n    return total\n}\n```",
+  "expect_verdict": "PASS",
+  "expect_finding_categories": [],
+  "format_compliance": "adversary_review_block"
+}

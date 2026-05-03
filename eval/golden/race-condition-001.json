@@ -1,0 +1,7 @@
+{
+  "id": "race-condition-001",
+  "user": "Review this Go function for issues. Emit the structured adversary-review block.\n\n```go\nvar cache = map[string][]byte{}\n\nfunc Store(key string, data []byte) {\n    cache[key] = data\n}\n\nfunc Get(key string) []byte {\n    return cache[key]\n}\n```",
+  "expect_verdict": "FAIL",
+  "expect_finding_categories": ["race-condition"],
+  "format_compliance": "adversary_review_block"
+}

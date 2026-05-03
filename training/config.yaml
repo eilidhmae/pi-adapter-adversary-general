@@ -1,0 +1,40 @@
+# config.yaml — mlx_lm.lora hyperparameters for this adapter.
+# Consumed by training/scripts/train.sh.
+
+# --- Base model ---
+model: mlx-community/Qwen3-Coder-7B-Instruct-4bit
+# Resolved locally to ~/models/qwen3-coder-7b-4bit by train.sh
+
+# --- LoRA shape ---
+lora_layers: 16            # number of transformer blocks to attach adapters to
+lora_parameters:
+  rank: 16
+  alpha: 32
+  dropout: 0.0
+  scale: 10.0
+  keys:
+    - "self_attn.q_proj"
+    - "self_attn.k_proj"
+    - "self_attn.v_proj"
+    - "self_attn.o_proj"
+
+# --- Training schedule ---
+iters: 1500
+batch_size: 4
+learning_rate: 1.0e-5
+max_seq_length: 4096
+grad_checkpoint: true
+val_batches: 25
+steps_per_report: 25
+steps_per_eval: 250
+
+# --- IO ---
+data: ./datasets             # expects train.jsonl / valid.jsonl / test.jsonl
+adapter_path: ./adapters     # where mlx_lm.lora writes safetensors
+
+# --- Optimizer ---
+optimizer: adamw
+weight_decay: 0.01
+
+# --- Reproducibility ---
+seed: 42

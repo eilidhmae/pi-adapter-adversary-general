@@ -1,0 +1,43 @@
+name: release
+
+# Confirms every tagged release has the five expected assets uploaded.
+# The actual upload happens from the M5 Max via training/scripts/release.sh.
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  verify-assets:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF##*/}"
+          echo "Checking assets for $tag"
+          required=(
+            adapter-mlx.safetensors
+            adapter-peft.safetensors
+            adapter_config.json
+            merged-q4_k_m.gguf
+            merged-q5_k_m.gguf
+            SHA256SUMS
+          )
+          assets="$(gh release view "$tag" --json assets --jq '.assets[].name')"
+          missing=()
+          for a in "${required[@]}"; do
+            if ! grep -qx "$a" <<<"$assets"; then
+              missing+=("$a")
+            fi
+          done
+          if (( ${#missing[@]} > 0 )); then
+            echo "MISSING ASSETS:"
+            printf '  - %s\n' "${missing[@]}"
+            exit 1
+          fi
+          echo "All required assets present."
